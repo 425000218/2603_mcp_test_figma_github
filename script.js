@@ -17,21 +17,30 @@ function initializeEventListeners() {
         });
     });
 
-    // Navigation items
-    const navItems = document.querySelectorAll('.nav-item');
-    navItems.forEach(item => {
-        item.addEventListener('click', function(e) {
-            e.preventDefault();
-            // Remove active class from all items
-            navItems.forEach(nav => nav.classList.remove('active'));
-            // Add active class to clicked item
-            this.classList.add('active');
-            
-            // Handle navigation
-            const text = this.textContent.trim();
-            handleNavigation(text);
+    // Buy buttons
+    const buyBtns = document.querySelectorAll('.buy-btn');
+    buyBtns.forEach((btn, index) => {
+        btn.addEventListener('click', function() {
+            addToCart(index);
         });
     });
+
+    // News buttons
+    const newsBtns = document.querySelectorAll('.news-btn');
+    newsBtns.forEach((btn) => {
+        btn.addEventListener('click', function() {
+            alert('Xem thêm bài viết này!');
+        });
+    });
+
+    // Contact form
+    const contactForm = document.querySelector('.contact-form');
+    if (contactForm) {
+        contactForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            handleContactFormSubmit();
+        });
+    }
 }
 
 // Add product to cart
@@ -68,7 +77,9 @@ function addToCart(productIndex) {
 
 // Show feedback when product is added
 function showAddToCartFeedback(productCard) {
-    const btn = productCard.querySelector('.add-to-cart-btn');
+    const btn = productCard.querySelector('.add-to-cart-btn, .buy-btn');
+    if (!btn) return;
+    
     const originalText = btn.textContent;
     
     // Change button text temporarily
@@ -92,34 +103,6 @@ function loadCartFromStorage() {
     if (savedCart) {
         cart = JSON.parse(savedCart);
         console.log('Cart loaded from storage:', cart);
-    }
-}
-
-// Navigation handling
-function handleNavigation(navText) {
-    switch(navText) {
-        case 'TRANG CHỦ':
-            console.log('Navigate to home');
-            // Scroll to top
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            break;
-        case 'SẢN PHẨM':
-            console.log('Navigate to products');
-            const productsSection = document.querySelector('.products-container');
-            if (productsSection) {
-                productsSection.scrollIntoView({ behavior: 'smooth' });
-            }
-            break;
-        case 'TIN TỨC':
-            console.log('Navigate to news');
-            alert('Trang tin tức sẽ được cập nhật sớm!');
-            break;
-        case 'LIÊN HỆ':
-            console.log('Navigate to contact');
-            alert('Liên hệ: info@lachonguni.edu.vn');
-            break;
-        default:
-            break;
     }
 }
 
@@ -157,6 +140,20 @@ function updateQuantity(productId, quantity) {
     if (item) {
         item.quantity = Math.max(1, quantity);
         saveCartToStorage();
+    }
+}
+
+// Handle contact form submission
+function handleContactFormSubmit() {
+    const form = document.querySelector('.contact-form');
+    const name = form.querySelector('#name').value;
+    const email = form.querySelector('#email').value;
+    const phone = form.querySelector('#phone').value;
+    const message = form.querySelector('#message').value;
+    
+    if (name && email && phone && message) {
+        alert(`Cảm ơn ${name}! Chúng tôi sẽ liên hệ lại lại bạn sớm.\n\nEmail: ${email}\nSĐT: ${phone}`);
+        form.reset();
     }
 }
 
